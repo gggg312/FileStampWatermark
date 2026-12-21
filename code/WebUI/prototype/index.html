@@ -806,7 +806,7 @@ button,input,select,textarea{font-family:inherit}
                 <el-select v-model="sealPos" style="width:74px"><el-option label="右" value="右"></el-option><el-option label="左" value="左"></el-option><el-option label="上" value="上"></el-option><el-option label="下" value="下"></el-option></el-select>
                 <el-tooltip content="骑缝章沿缝线方向的位置（百分比）" placement="top">
                   <span style="display:inline-flex;align-items:center;gap:4px"><label style="white-space:nowrap;margin-left:14px">位置</label>
-                  <el-select v-model="posVal" style="width:74px"><el-option label="50%" value="50%"></el-option><el-option label="30%" value="30%"></el-option><el-option label="70%" value="70%"></el-option></el-select></span>
+                  <el-select v-model="posVal" style="width:74px"><el-option label="15%" value="15%"></el-option><el-option label="30%" value="30%"></el-option><el-option label="50%" value="50%"></el-option><el-option label="70%" value="70%"></el-option><el-option label="85%" value="85%"></el-option></el-select></span>
                 </el-tooltip>
                 <label style="white-space:nowrap;margin-left:14px">分割数</label>
                 <el-tooltip :content="(pageCount<=1 && !dirMode)?'单页文档无需骑缝章，分割数锁定为自动':'骑缝章分割数：默认「自动」按文档页数自动调整；可直接输入数字（2~500）或点 ▲ 手动设置，点 ▼ 回到自动'" placement="top">

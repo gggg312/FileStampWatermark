@@ -7,7 +7,8 @@ namespace PDFQFZ.Library
     /// <summary>v2.4.0.51：骑缝章预览布局计算（纯数学、无图像）。
     /// 与 StampEngine.PDFWatermark（PDFToiPDF）生成期切片算法完全一致：
     /// qfzList 构建 → 段划分（ss/sy/sys/syy/pp）→ subImages 切片宽度（首片 W/3、中间等分、末片剩余，自章右向左）
-    /// → wzType 位置公式 → 旋转标记。页面坐标与章源坐标均为 0-1 比例。</summary>
+    /// → wzType 位置公式 → 旋转标记。页面坐标与章源坐标均为 0-1 比例。
+    /// 预览坐标为前端 CSS 距顶/距左原点：左/右骑缝纵向 Y 按 wzPercent 距顶比例（与输出端 iText 距底公式物理位置对齐、数值镜像），上/下骑缝横向 X 同输出端。</summary>
     public sealed class SeamSlice
     {
         public int Page;
@@ -172,8 +173,8 @@ namespace PDFQFZ.Library
                     float sW1 = rot1f ? H * k : W * k;
                     float sH1 = rot1f ? W * k : H * k;
                     float xP1, yP1;
-                    if (eff1 == 3) { xP1 = dW1 - sW1; yP1 = (dH1 - sH1) * (100 - wzPercent) / 100f; }
-                    else if (eff1 == 2) { xP1 = 0f; yP1 = (dH1 - sH1) * (100 - wzPercent) / 100f; }
+                    if (eff1 == 3) { xP1 = dW1 - sW1; yP1 = (dH1 - sH1) * wzPercent / 100f; }
+                    else if (eff1 == 2) { xP1 = 0f; yP1 = (dH1 - sH1) * wzPercent / 100f; }
                     else if (eff1 == 1) { xP1 = (dW1 - sW1) * wzPercent / 100f; yP1 = 0f; }
                     else { xP1 = (dW1 - sW1) * wzPercent / 100f; yP1 = dH1 - sH1; }
                     result.Add(new SeamSlice { Page = page1, X = Clamp01(xP1 / dW1), Y = Clamp01(yP1 / dH1), W = Clamp01(sW1 / dW1), H = Clamp01(sH1 / dH1), SrcX = 0f, SrcY = 0f, SrcW = 1f, SrcH = 1f, Rotated = rot1f });
@@ -230,15 +231,15 @@ namespace PDFQFZ.Library
                     float sliceH = rotated ? sw * k : H * k;
 
                     float xPos, yPos;
-                    if (effWz == 3)      // 右：贴右缘，纵向位置由 wzPercent
+                    if (effWz == 3)      // 右：贴右缘，纵向位置由 wzPercent（预览 CSS 距顶坐标系）
                     {
                         xPos = dispW - sliceW;
-                        yPos = (dispH - sliceH) * (100 - wzPercent) / 100f;
+                        yPos = (dispH - sliceH) * wzPercent / 100f;
                     }
-                    else if (effWz == 2) // 左：贴左缘，纵向位置由 wzPercent
+                    else if (effWz == 2) // 左：贴左缘，纵向位置由 wzPercent（预览 CSS 距顶坐标系）
                     {
                         xPos = 0f;
-                        yPos = (dispH - sliceH) * (100 - wzPercent) / 100f;
+                        yPos = (dispH - sliceH) * wzPercent / 100f;
                     }
                     else if (effWz == 1) // 上：贴顶，横向位置由 wzPercent
                     {

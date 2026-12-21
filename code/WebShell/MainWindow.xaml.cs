@@ -327,7 +327,7 @@ namespace PDFQFZ.WebShell
                             await System.Threading.Tasks.Task.Delay(600);
                             // 直接看桥返回的配置 JSON（then-attach）
                             string s5d = await webView.CoreWebView2.ExecuteScriptAsync(
-                                "(function(){try{var p=window.Bridge.invoke('GetUiConfig');p.then(function(v){window.__cfg=v});var q=window.Bridge.invoke('GetStampParams','公章');q.then(function(v){window.__sp=v});return 'attached'}catch(e){return 'err:'+e.message}})()");
+                                "(function(){try{var p=window.Bridge.invoke('GetUiConfig');p.then(function(v){window.__cfg=v});var q=window.Bridge.invoke('GetStampParams','测试印章');q.then(function(v){window.__sp=v});return 'attached'}catch(e){return 'err:'+e.message}})()");
                             System.IO.File.AppendAllText(dumpPath, "\nstage4:" + s5d);
                             await System.Threading.Tasks.Task.Delay(1200);
                             string s5e = await webView.CoreWebView2.ExecuteScriptAsync("String((window.__cfg||'').substring(0,400))+'|||'+(window.__sp||'').substring(0,500)");
@@ -517,7 +517,7 @@ namespace PDFQFZ.WebShell
                             if (Environment.GetEnvironmentVariable("PDFQFZ_SHELL_WRITEBACK") == "1")
                             {
                                 string w1 = await webView.CoreWebView2.ExecuteScriptAsync(
-                                    "(function(){try{var a=window.Bridge.invoke('SetUiConfig',JSON.stringify({outputQualityDpi:300,outputNameMark:'已盖章V2'}));a.then(function(v){window.__w1=v});var b=window.Bridge.invoke('SetStampParams','公章',JSON.stringify({opacity:75,size:55}));b.then(function(v){window.__w2=v});return 'attached'}catch(e){return 'err:'+e.message}})()");
+                                    "(function(){try{var a=window.Bridge.invoke('SetUiConfig',JSON.stringify({outputQualityDpi:300,outputNameMark:'已盖章V2'}));a.then(function(v){window.__w1=v});var b=window.Bridge.invoke('SetStampParams','测试印章',JSON.stringify({opacity:75,size:55}));b.then(function(v){window.__w2=v});return 'attached'}catch(e){return 'err:'+e.message}})()");
                                 System.IO.File.AppendAllText(dumpPath, "\nwriteback1:" + w1);
                                 await System.Threading.Tasks.Task.Delay(1200);
                                 string w2 = await webView.CoreWebView2.ExecuteScriptAsync("String(window.__w1)+'|'+String(window.__w2)");
@@ -533,13 +533,13 @@ namespace PDFQFZ.WebShell
                                 try
                                 {
                                     string libDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "印章库");
-                                    // V1.0.0.37：删除失效的开发机绝对路径复制逻辑（E2E run_e2e.ps1 已自包含准备印章库\公章.png 并修复 config.ini）
-string dstStamp = System.IO.Path.Combine(libDir, "公章.png");
+                                    // V1.0.0.37：删除失效的开发机绝对路径复制逻辑（E2E run_e2e.ps1 已自包含准备印章库\测试印章.png 并修复 config.ini）
+string dstStamp = System.IO.Path.Combine(libDir, "测试印章.png");
                                     var entries = AppConfig.LoadStampEntries();
-                                    bool hasGongzhang = entries.Any(en => string.Equals(en.DisplayName, "公章", StringComparison.OrdinalIgnoreCase));
+                                    bool hasGongzhang = entries.Any(en => string.Equals(en.DisplayName, "测试印章", StringComparison.OrdinalIgnoreCase));
                                     if (!hasGongzhang && System.IO.File.Exists(dstStamp))
                                     {
-                                        AppConfig.AppendStampEntry("公章", dstStamp);
+                                        AppConfig.AppendStampEntry("测试印章", dstStamp);
                                     }
                                     System.IO.File.AppendAllText(dumpPath, "\ns5list0:" + _bridge.GetStampList());
                                     // JS：GetStampList + 前端列表状态
@@ -561,9 +561,9 @@ string dstStamp = System.IO.Path.Combine(libDir, "公章.png");
                                     await System.Threading.Tasks.Task.Delay(1800);
                                     string st4 = await webView.CoreWebView2.ExecuteScriptAsync("String(window.__s5t1)+'|'+String(window.__s5t2)+'|'+String(window.__s5t3)");
                                     System.IO.File.AppendAllText(dumpPath, "\ns5b2:" + st4);
-                                    // 重命名：公章→测试章（应 ok）；再改不存在名（应 err）
+                                    // 重命名：测试印章→测试章（应 ok）；再改不存在名（应 err）
                                     string st5 = await webView.CoreWebView2.ExecuteScriptAsync(
-                                        "(function(){try{var a=window.Bridge.invoke('RenameStamp','公章','测试章');a.then(function(v){window.__s5r1=v});var b=window.Bridge.invoke('RenameStamp','公章','测试章2');b.then(function(v){window.__s5r2=v});return 'attached'}catch(e){return 'err:'+e.message}})()");
+                                        "(function(){try{var a=window.Bridge.invoke('RenameStamp','测试印章','测试章');a.then(function(v){window.__s5r1=v});var b=window.Bridge.invoke('RenameStamp','测试印章','测试章2');b.then(function(v){window.__s5r2=v});return 'attached'}catch(e){return 'err:'+e.message}})()");
                                     System.IO.File.AppendAllText(dumpPath, "\ns5c1:" + st5);
                                     await System.Threading.Tasks.Task.Delay(1800);
                                     string s5f = await webView.CoreWebView2.ExecuteScriptAsync("String(window.__s5r1)+'|'+String(window.__s5r2)+'|||list='+String(window.__s5l)");
@@ -575,11 +575,11 @@ string dstStamp = System.IO.Path.Combine(libDir, "公章.png");
                                     await System.Threading.Tasks.Task.Delay(1800);
                                     string s5h = await webView.CoreWebView2.ExecuteScriptAsync("String(window.__s5d1)+'|'+String(window.__s5d2)+'|||'+String(window.__s5d3)");
                                     System.IO.File.AppendAllText(dumpPath, "\ns5d2:" + s5h);
-                                    // 恢复公章条目（保持后续阶段可用）
-                                    if (!AppConfig.LoadStampEntries().Any(en => string.Equals(en.DisplayName, "公章", StringComparison.OrdinalIgnoreCase))
+                                    // 恢复测试印章条目（保持后续阶段可用）
+                                    if (!AppConfig.LoadStampEntries().Any(en => string.Equals(en.DisplayName, "测试印章", StringComparison.OrdinalIgnoreCase))
                                         && System.IO.File.Exists(dstStamp))
                                     {
-                                        AppConfig.AppendStampEntry("公章", dstStamp);
+                                        AppConfig.AppendStampEntry("测试印章", dstStamp);
                                     }
                                     System.IO.File.AppendAllText(dumpPath, "\ns5final:" + _bridge.GetStampList());
                                 }
@@ -594,7 +594,7 @@ string dstStamp = System.IO.Path.Combine(libDir, "公章.png");
                                     if (string.IsNullOrWhiteSpace(pdfTest))
                                         pdfTest = @"D:\gg笔记本\CODEX项目汇总\tasks\GitHub项目\PDFQFZ\Git仓库\PDFQFZ\PDFQFZ.WPF\Assets\debug_page.pdf";
                                     System.IO.File.AppendAllText(dumpPath, "\ns6open:" + _bridge.OpenPdf(pdfTest));
-                                    System.IO.File.AppendAllText(dumpPath, "\ns6sel:" + _bridge.SelectStamp("公章"));
+                                    System.IO.File.AppendAllText(dumpPath, "\ns6sel:" + _bridge.SelectStamp("测试印章"));
                                     // 6a 放置：页1 两枚 + 页2 一枚（中心比例，含随机位移/旋转）
                                     string a1 = _bridge.AddManualStamp(0.5f, 0.5f, 1);
                                     string a2 = _bridge.AddManualStamp(0.3f, 0.4f, 1);
@@ -689,7 +689,7 @@ string dstStamp = System.IO.Path.Combine(libDir, "公章.png");
                                     if (System.IO.File.Exists(pdf7))
                                     {
                                         System.IO.File.AppendAllText(dumpPath, "\ns7open:" + _bridge.OpenPdf(pdf7));
-                                        System.IO.File.AppendAllText(dumpPath, "\ns7sel:" + _bridge.SelectStamp("公章"));
+                                        System.IO.File.AppendAllText(dumpPath, "\ns7sel:" + _bridge.SelectStamp("测试印章"));
                                         // 7a 基础搜索：找"盖章"（3 页各 1 处）
                                         System.IO.File.AppendAllText(dumpPath, "\ns7a:" + _bridge.AutoStamp("盖章", "", 10, true, false, false, 0, 0));
                                         System.IO.File.AppendAllText(dumpPath, "\ns7b:" + _bridge.GetPageStamps(1));
@@ -754,19 +754,20 @@ string dstStamp = System.IO.Path.Combine(libDir, "公章.png");
                                         return "";
                                     }
 
-                                                                        // V2.4.0.28：确保测试印章条目存在（E2E 未启用 STAMP5 时 config.ini 可能无公章，导致 AddManualStamp 选章失败）
-                                    if (!PDFQFZ.WPF.Services.AppConfig.LoadStampEntries().Any(en => string.Equals(en.DisplayName, "公章", StringComparison.OrdinalIgnoreCase)))
+                                                                        // V2.4.0.28：确保测试印章条目存在（E2E 未启用 STAMP5 时 config.ini 可能无测试印章，导致 AddManualStamp 选章失败）；
+                                        // 夹具取自 PDFQFZ.Tests\TestResources 测试印章，不含真实公章
+                                    if (!PDFQFZ.WPF.Services.AppConfig.LoadStampEntries().Any(en => string.Equals(en.DisplayName, "测试印章", StringComparison.OrdinalIgnoreCase)))
                                     {
-                                        string dstStamp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "s8_stamp_gz.png");
+                                        string dstStamp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "s8_stamp_test.png");
                                         if (!System.IO.File.Exists(dstStamp))
                                         {
-                                            string srcStamp = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "Assets", "公章.png"));
+                                            string srcStamp = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "PDFQFZ.Tests", "TestResources", "测试印章.png"));
                                             if (System.IO.File.Exists(srcStamp)) System.IO.File.Copy(srcStamp, dstStamp, true);
                                         }
-                                        if (System.IO.File.Exists(dstStamp)) PDFQFZ.WPF.Services.AppConfig.AppendStampEntry("公章", dstStamp);
+                                        if (System.IO.File.Exists(dstStamp)) PDFQFZ.WPF.Services.AppConfig.AppendStampEntry("测试印章", dstStamp);
                                     }
                                     System.IO.File.AppendAllText(dumpPath, "\ns8open:" + _bridge.OpenPdf(pdf8));
-                                    System.IO.File.AppendAllText(dumpPath, "\ns8sel:" + _bridge.SelectStamp("公章"));
+                                    System.IO.File.AppendAllText(dumpPath, "\ns8sel:" + _bridge.SelectStamp("测试印章"));
                                     System.IO.File.AppendAllText(dumpPath, "\ns8st1:" + _bridge.AddManualStamp(0.3f, 0.3f, 1));
                                     System.IO.File.AppendAllText(dumpPath, "\ns8st2:" + _bridge.AddManualStamp(0.7f, 0.6f, 1));
                                     // s87 V2.4.0.86：重新打开同一 PDF（非切换，keepStampData=false）章应清空——对应"单文件盖章生成后重新拖入同一 PDF"场景
@@ -1016,7 +1017,7 @@ string dstStamp = System.IO.Path.Combine(libDir, "公章.png");
                                     {
                                         // s90a：dlgRename 弹窗（标题/el-input/app-dialog 浅色）
                                         string s90a1 = await webView.CoreWebView2.ExecuteScriptAsync(
-                                            "(function(){try{var vm=window.__vm;vm.wmDlgSave=false;vm.randDlg=false;vm.dlgOps=false;vm.dlgRange=false;vm.helpOpen=false;vm.dlgBatchDel=false;vm.dlgRename=false;vm.renameVal='测试公章';vm.dlgRename=true;return 'ok';}catch(e){return 'err:'+e.message}})()");
+                                            "(function(){try{var vm=window.__vm;vm.wmDlgSave=false;vm.randDlg=false;vm.dlgOps=false;vm.dlgRange=false;vm.helpOpen=false;vm.dlgBatchDel=false;vm.dlgRename=false;vm.renameVal='测试印章';vm.dlgRename=true;return 'ok';}catch(e){return 'err:'+e.message}})()");
                                         await System.Threading.Tasks.Task.Delay(500);
                                         string s90a = await webView.CoreWebView2.ExecuteScriptAsync(
                                              "(function(){try{var ds=Array.prototype.filter.call(document.querySelectorAll('.el-dialog.app-dialog'),function(x){return x.offsetParent!==null||x.getBoundingClientRect().width>0;});var d=null;for(var qi=0;qi<ds.length;qi++){if(ds[qi].querySelector('.el-input__inner')){d=ds[qi];break}}if(!d&&ds.length)d=ds[0];var t=d?d.querySelector('.el-dialog__title'):null;var inp=d?d.querySelector('.el-input__inner'):null;var bg=d?getComputedStyle(d).backgroundColor:'';var m=bg.match(/\\d+/g);var light=!!(m&&m.length>=3&&(Number(m[0])>100||Number(m[1])>100||Number(m[2])>100));return JSON.stringify({dlg:!!d,title:t?t.textContent:'',input:!!inp,light:light,bg:bg});}catch(e){return 'err:'+e.message}})()");
@@ -1437,6 +1438,13 @@ string dstStamp = System.IO.Path.Combine(libDir, "公章.png");
                                         System.IO.File.AppendAllText(dumpPath, "\ns9c:" + s9c1 + "|" + (s9cFiles.Length > 0 ? new System.IO.FileInfo(s9cFiles[0]).Length.ToString() : "无"));
                                     }
                                     catch (Exception ex9c) { System.IO.File.AppendAllText(dumpPath, "\ns9cEX:" + ex9c.Message); }
+                                    // s9c 复位：单页测试后把后端渲染器与前端状态切回 s9 入口的多页文档 pdf8，
+                                    // 避免后端停留在单页（PageCount=1）致后续 s-grp 网格向前补载越界（夹具状态污染修复）
+                                    string s9cReset = _bridge.OpenPdf(pdf8);
+                                    string pdf8ResetJs = pdf8.Replace("\\", "\\\\");
+                                    await webView.CoreWebView2.ExecuteScriptAsync("(function(){var vm=window.__vm;if(vm){vm.openPdf('" + pdf8ResetJs + "');}return 'ok';})()");
+                                    await System.Threading.Tasks.Task.Delay(800);
+                                    System.IO.File.AppendAllText(dumpPath, "\ns9cReset:" + s9cReset);
                                     // s9d 前端 setSeamType 切换提示
                                     string s9d = await webView.CoreWebView2.ExecuteScriptAsync(
                                         "(function(){var vm=window.__vm;if(!vm){return 'no-vm'}vm.setSeamType('2');return JSON.stringify({seam:vm.seamType,seg:vm.segCount,hint:vm.opHint})})()");
@@ -2340,27 +2348,8 @@ string dstStamp = System.IO.Path.Combine(libDir, "公章.png");
             string curVer = Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string verFile = Path.Combine(rt, "WebUI", "webui.version.txt");
             // V1.0.0.37：删除未使用的 fresh 计算（出厂覆盖策略由 ExtractEmbeddedWebRoot 的 needRefresh 常量控制，版本标记仍写入供外部核对）
-            try
-            {
-                if (PDFQFZ.WPF.Services.AppConfig.LoadStampEntries().Count == 0)
-                {
-                    string gz = Path.Combine(PDFQFZ.WPF.Services.AppConfig.StampLibraryDir, "公章.png");
-                    if (!File.Exists(gz))
-                    {
-                        // 交付目录根下用户手动放置的公章.png（单 EXE 形态），录入印章库后注册
-                        string rootGz = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "公章.png");
-                        if (File.Exists(rootGz))
-                        {
-                            try { Directory.CreateDirectory(Path.GetDirectoryName(gz)); File.Copy(rootGz, gz, true); } catch { }
-                        }
-                    }
-                    if (File.Exists(gz))
-                        PDFQFZ.WPF.Services.AppConfig.AppendStampEntry("测试公章", gz); // v2.4.0.77：内置示范章显示名"测试公章"（原"公章"）；可删除（删除后印章库目录存在时不重新提取）
-                }
-            }
-            catch
-            {
-            }
+            // A1（对齐 1.2 公章铁律）：启动不再自动扫描/复制 EXE 同目录根的 公章.png，也不自动登记印章库兜底章；
+            // 印章仅通过软件内"导入印章"手动进入印章库，避免把同目录同名外部章误收录。旧版本配置/印章库兼容迁移见 AppConfig.MigrateLegacyLayout。
             // 总是覆盖 WebUI（开发调试用，不用手动删）
             // if (fresh)
             //     return p1;
