@@ -55,6 +55,7 @@ window.PdfqModules.batchActions = {
       if(!window.Bridge){ this.opHint='浏览器预览模式：请使用壳程序（EXE）'; return; }
       if(!this.pdfLoaded || this.debugActive){ this.opHint='请先加载 PDF 文件'; return; }
       const self=this;
+      var _pv=parseInt(self.posVal); var wv=Math.max(0,Math.min(100,isNaN(_pv)?50:_pv)); // 0 为合法贴边值，仅空/NaN 兜底 50（避免 ||50 吞掉 0）
       this.generating=true; // V2.4.0.60：点击即置 loading；generate-done / batch-done / needConfirm / 失败分支均重置
       const seqMap={num:0,upper:1,lower:2};
       const posMap={after:0,before:1};
@@ -70,7 +71,7 @@ window.PdfqModules.batchActions = {
           self.saveDir||'', self.outputMode, parseInt(self.dpi)||150,
           self.nameMark, posMap[self.namePos]||0, seqMap[self.seqType]||0, parseInt(self.seqPad)||1,
           !!self.useTs, self.fmtToBack(self.tsFormat),
-          (parseInt(self.seamType)||0), ['下','上','左','右'].indexOf(self.sealPos), parseInt(self.posVal)||50, // V1.0.0.75：骑缝章只与开关（seamType）相关——PDF 模式生成完全由开关决定，不受水印开关/水印框影响；图片模式无骑缝章概念（独立生成入口，默认不加）
+          (parseInt(self.seamType)||0), ['下','上','左','右'].indexOf(self.sealPos), wv, // V1.0.0.75：骑缝章只与开关（seamType）相关——PDF 模式生成完全由开关决定，不受水印开关/水印框影响；图片模式无骑缝章概念（独立生成入口，默认不加）
           (self.segAuto?0:Math.max(1,parseInt(self.segCount)||20)), !!force, // V367：手动 0 过渡值按 1 生成；V368：文件夹不锁（可手动）
           parseInt(self.batchRange)||0, parseInt(self.batchStart)||1, parseInt(self.batchEnd)||1,
           parseInt(self.batchX)||50, parseInt(self.batchY)||50, true, !!self.batchForce,

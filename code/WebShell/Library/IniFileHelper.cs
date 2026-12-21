@@ -109,6 +109,14 @@ namespace PDFQFZ.Library
             return temp.ToString();
         }
 
+        /// <summary>直读单键，键不存在时返回 defaultValue（探针式区分"键不存在"与"值为空"）。</summary>
+        public string ReadString(string section, string key, string defaultValue)
+        {
+            StringBuilder temp = new StringBuilder(1024);
+            GetPrivateProfileString(section, key, defaultValue, temp, 1024, strIniFilePath);
+            return temp.ToString();
+        }
+
         /// <summary>
         /// 读取指定 Section 中的全部键值对。
         /// </summary>

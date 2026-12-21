@@ -804,9 +804,9 @@ button,input,select,textarea{font-family:inherit}
               <div v-show="navSectOn('stamp','ridge') && stampSect.ridge" class="row">
                 <label style="white-space:nowrap">骑缝章位置</label>
                 <el-select v-model="sealPos" style="width:74px"><el-option label="右" value="右"></el-option><el-option label="左" value="左"></el-option><el-option label="上" value="上"></el-option><el-option label="下" value="下"></el-option></el-select>
-                <el-tooltip content="骑缝章沿缝线方向的位置（百分比）" placement="top">
+                <el-tooltip content="骑缝章沿缝线方向的位置（0–100% 自定义）" placement="top">
                   <span style="display:inline-flex;align-items:center;gap:4px"><label style="white-space:nowrap;margin-left:14px">位置</label>
-                  <el-select v-model="posVal" style="width:74px"><el-option label="15%" value="15%"></el-option><el-option label="30%" value="30%"></el-option><el-option label="50%" value="50%"></el-option><el-option label="70%" value="70%"></el-option><el-option label="85%" value="85%"></el-option></el-select></span>
+                  <el-input-number v-model="posVal" :min="0" :max="100" controls-position="right" style="width:88px" @change="sealParamNoSealTip"></el-input-number><span class="unit">%</span></span>
                 </el-tooltip>
                 <label style="white-space:nowrap;margin-left:14px">分割数</label>
                 <el-tooltip :content="(pageCount<=1 && !dirMode)?'单页文档无需骑缝章，分割数锁定为自动':'骑缝章分割数：默认「自动」按文档页数自动调整；可直接输入数字（2~500）或点 ▲ 手动设置，点 ▼ 回到自动'" placement="top">
@@ -961,7 +961,7 @@ button,input,select,textarea{font-family:inherit}
                   <!-- v2.4.0.78：移除"约束在页面内"勾选框——全局 bbox 钳制恒生效（章不大于页面必钳、大于页面跳过），勾选框已失效 -->
                 </div>
                 <div class="row-divider"></div>
-                <div class="small-tip">骑缝章使用上方「印章参数-骑缝章」设置：{{ seamType==='1'?'不加':(seamType==='2'?'奇数页':(seamType==='3'?'偶数页':'全部页')) }} · {{ sealPos }} {{ posVal }} · 分割{{ segAuto?'自动':segCount }}</div>
+                <div class="small-tip">骑缝章使用上方「印章参数-骑缝章」设置：{{ seamType==='1'?'不加':(seamType==='2'?'奇数页':(seamType==='3'?'偶数页':'全部页')) }} · {{ sealPos }} {{ posVal }}% · 分割{{ segAuto?'自动':segCount }}</div>
                 <div class="row mt8">
                   <el-button type="primary" @click="previewBatchStamp" :class="{'btn-disabled-look': !dirMode || !curFileList.length}">批量放置印章</el-button>
                   <el-button @click="undoBatchStamp" :disabled="!dirMode || !curFileList.length">撤销放置</el-button>
@@ -1686,7 +1686,7 @@ const app = createApp({
       /* V1.0.0.57：模式提示条可拖位置（相对预览区左上角 px；null=默认右上角锚定）+ 印章显示参数无章一次性提示标志 */
       bannerPos:null, _sealParamWarned:false,
       sealSize:44, rotation:0, opacity:100,
-      sealPos:'右', posVal:'50%', segCount:20, seamType:'1',
+      sealPos:'右', posVal:50, segCount:20, seamType:'1',
       /* V1.1.0.3：骑缝章首/尾页章宽可配置（开关+占比%默认15） V1.1.0.4：默认20、范围5~45 */
       seamFirstEnabled:true, seamFirstRatio:20, seamLastEnabled:true, seamLastRatio:20,
       /* v2.4.0.52：骑缝章预览——全量切片布局 + 基准章图（GetSeamPreview） */
@@ -1835,13 +1835,13 @@ const app = createApp({
 <ol>
 <li>选择骑缝章类型（全部页 / 奇数页 / 偶数页）（默认全部页）；</li>
 <li>选择骑缝位置（右 / 左 / 上 / 下）（默认右）；</li>
-<li>调整位置百分比（默认 50%）。</li>
+<li>调整位置百分比（0–100%，默认 50%）。</li>
 </ol>
 <p><b>参数说明：</b></p>
 <ul>
 <li>类型：不加 / 全部页（每页都盖）/ 奇数页（只盖 1、3、5…页）/ 偶数页（只盖 2、4、6…页）；</li>
 <li>位置：右 / 左 / 上 / 下；</li>
-<li>位置百分比：默认 50%；</li>
+<li>位置百分比：0–100% 自定义，默认 50%；</li>
 <li>分割数：默认「自动」按文档页数自动调整，可手动修改数字。</li>
 <li>首页章宽 / 尾页章宽：开启后分别设置首页、尾页骑缝章占章总宽的百分比（5%~45%，默认 20%，首页+尾页合计不超过 90%）。页数较多的文档建议开启并调大比例，避免首页、尾页章过窄不可见。</li>
 </ul>
@@ -2162,7 +2162,7 @@ const app = createApp({
       return (this.seamAll||[]).filter(s=>s.page===p);
     },
     namePreviewText(){
-      const mark=this.nameMark||'已盖章V';
+      const mark=this.nameMark||'';
       const src='投标文件';
       const st={num:0,upper:1,lower:2}[this.seqType]||0;
       const now=new Date();
@@ -2178,8 +2178,11 @@ const app = createApp({
       }
       const seq1=st===0?String(1).padStart(pad,'0'):(st===1?'A':'a');
       const seq2=st===0?String(2).padStart(pad,'0'):(st===1?'B':'b');
-      const body1=mark+tsTxt+(tsTxt?'_'+seq1:seq1);
-      const body2=mark+tsTxt+(tsTxt?'_'+seq2:seq2);
+      const mkBody=(seq)=> this.namePos==='before'
+        ? (tsTxt?tsTxt+'_':'')+mark+seq
+        : mark+seq+(tsTxt?'_'+tsTxt:'');
+      const body1=mkBody(seq1);
+      const body2=mkBody(seq2);
       const f1=this.namePos==='before'?body1+'_'+src+'.pdf':src+'_'+body1+'.pdf';
       const f2=this.namePos==='before'?body2+'_'+src+'.pdf':src+'_'+body2+'.pdf';
       return f1+'　再盖一次 → '+f2;
@@ -2400,7 +2403,6 @@ const app = createApp({
     tsFormat(){this.saveUiConfig();}, keywordEnabled(){this.saveUiConfig();}, keywords(){this.saveUiConfig();},
     ctxRange(){this.saveUiConfig();}, matchMode(){this.saveUiConfig();}, ignoreSpace(){this.saveUiConfig();},
     saveDir(){this.saveUiConfig();}, dirLocked(){this.saveUiConfig();},
-    sealPos(){this.saveUiConfig();}, posVal(){this.saveUiConfig();},
     /* 印章参数回写（随当前印章记忆） */
     sealSize(){this.saveStampParams();}, rotation(){this.saveStampParams();},
     opacity(){this.saveStampParams();}, segCount(){this.saveStampParams();}, removeWhite(){this.saveStampParams();},
@@ -2421,8 +2423,8 @@ const app = createApp({
 
     /* 切换印章：重新拉取该章参数；骑缝章预览基准图/尺寸随之变化 */
     curSeal(){ this.rangeActive=false; this._flushStampParams(); this.loadFromShell(); this._seamSync(); if(window.Bridge&&window.Bridge.invoke&&!this._shellLoading){ window.Bridge.invoke('SelectStamp',this.curSeal||''); } },
-    /* v2.4.0.52：骑缝章预览——参数/印章/渲染页 pt 变化重算布局 */
-    seamType(){ this._seamSync(); }, sealPos(){ this._seamSync(); }, posVal(){ this._seamSync(); },
+    /* v2.4.0.52：骑缝章预览——参数/印章/渲染页 pt 变化重算布局；sealPos/posVal 同时保存全局配置并刷新预览（watcher 键不可重复，重复键后者覆盖前者会顶掉保存） */
+    seamType(){ this._seamSync(); }, sealPos(){ this.saveUiConfig(); this._seamSync(); }, posVal(){ this.saveUiConfig(); this._seamSync(); },
     segCount(){ this._seamSync(); this.segDraft=this.segAuto?'自动':String(this.segCount||0); }, pagePts(){ this._seamSync(); }, curPage(){ this._seamSync(); }, /* V2.4.0.162：水印框是全局的，翻页不重新加载 */
     /* V1.1.0.3：骑缝章首/尾页章宽——变化即保存参数并重算预览 */
     seamFirstEnabled(){ this.saveStampParams(); this._seamSync(); }, seamFirstRatio(){ this.saveStampParams(); this._seamSync(); },

@@ -519,7 +519,8 @@ window.PdfqModules.stampActions = {
       if(!window.Bridge || !window.Bridge.invoke){ return; }
       const qfz=parseInt(this.seamType)||0;
       const wz=['下','上','左','右'].indexOf(this.sealPos);
-      const wv=parseInt(this.posVal)||50;
+      const _pv=parseInt(this.posVal);
+      const wv=Math.max(0,Math.min(100,isNaN(_pv)?50:_pv)); // 0 为合法贴边值，仅空/NaN 兜底 50（避免 ||50 吞掉 0）
       const ms=this.segAuto?0:Math.max(1,parseInt(this.segCount)||20); // v2.4.0.70：自动=传 0；V367：手动 0 过渡值按 1 生成；V368：文件夹不锁（可手动）
       const ptW=this.pagePts||595;
       const ptH=Math.round(ptW*(this.pageH||842)/(this.pageW||595));

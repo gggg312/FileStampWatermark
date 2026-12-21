@@ -39,7 +39,7 @@ window.PdfqModules.configPersist = {
       if(cfg.qfzType!==undefined) this.seamType=String(cfg.qfzType);
       if(cfg.maxfgs!==undefined && cfg.maxfgs>0) this.segCount=cfg.maxfgs;
       if(cfg.wzType!==undefined) this.sealPos=['下','上','左','右'][cfg.wzType]||'右';
-      if(cfg.wz!==undefined) this.posVal=cfg.wz+'%';
+      if(cfg.wz!==undefined){ const _w=parseInt(cfg.wz); this.posVal=(cfg.wz==null||isNaN(_w))?50:Math.max(0,Math.min(100,_w)); } // 0 为合法贴边值，仅空/NaN 兜底 50
       if (typeof this.badgeInit === 'function') this.badgeInit(); // V2.4.0.397：徽章初始化（幂等；badgeDebug 已就位）
       if (typeof this.themeInit === 'function') this.themeInit(); // V2.4.0.400：主题色初始化（幂等；enableTheme/themeColor 已就位）
       this._shellLoading=false;
@@ -76,6 +76,7 @@ window.PdfqModules.configPersist = {
     fmtToBack(v){ return {d8:'yyyyMMdd',dash:'yyyy-MM-dd','d8-t':'yyyyMMdd-HHmm',full:'yyyy-MM-dd-HH-mm'}[v]||'yyyyMMdd'; },
     saveUiConfig(){
       if(this._shellLoading || !window.Bridge || !window.Bridge.invoke) return;
+      var _w=parseInt(this.posVal); var wzVal=(this.posVal===null||this.posVal===undefined||this.posVal==='')?50:Math.max(0,Math.min(100,isNaN(_w)?50:_w)); // 0 为合法贴边值，仅空/NaN 兜底 50（避免 ||50 吞掉 0）
       const cfg={
         outputQualityDpi: parseInt(this.dpi)||150,
         outputFormat: (this.outFormatArr&&this.outFormatArr.length)?this.outFormatArr.join(','):'pdf', // V1.0.0.47：输出格式多选（逗号分隔）
@@ -93,7 +94,7 @@ window.PdfqModules.configPersist = {
         outputDir: this.saveDir,
         outputDirLocked: this.dirLocked?1:0,
         wzType: ['下','上','左','右'].indexOf(this.sealPos),
-        wz: (this.posVal===null||this.posVal===undefined||this.posVal==='')?50:parseInt(this.posVal),
+        wz: wzVal,
         qfzType: parseInt(this.seamType)||0,
         maxfgs: parseInt(this.segCount)||20,
         leftPanelWidth: this.leftWidth,

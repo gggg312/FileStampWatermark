@@ -13,6 +13,8 @@ namespace PDFQFZ.WPF.Services
     internal static class AppConfig
     {
         private const string Section = "config";
+        // 读取命名文字时的"键不存在"探针（不可能出现在用户命名文字中）
+        private const string MarkAbsentProbe = "__QM_ABSENT_PROBE_9F3K__";
         private const string AutoStampHistoryIniKey = "autoStampHistory";
         private const string AutoStampOffsetIniKey = "autoStampCenterOffsets";
         private const string AutoStampHistorySeparator = "||";
@@ -239,10 +241,9 @@ namespace PDFQFZ.WPF.Services
                 YzIndex = ini.GetIniInt(Section, "yzIndex", YzIndex);
                 // 输出文件名后缀（V2.3.2.14：不再迁移 V132 旧规则 fixType/fixStr，新版本不迁移旧配置；
                 // 键不存在时用默认"已处理V"，用户保存过（含清空）按保存值）
-                var outNamePairs = ini.GetAllSectionPairs(Section);
-                OutputNameMark = outNamePairs.ContainsKey("outputNameMark")
-                    ? outNamePairs["outputNameMark"]
-                    : "已处理V";
+                // 探针式直读：键不存在→默认"已处理V"；键存在但为空串→保留空（用户主动清空命名文字时不兜底）
+                string markRaw = ini.ReadString(Section, "outputNameMark", MarkAbsentProbe);
+                OutputNameMark = string.Equals(markRaw, MarkAbsentProbe) ? "已处理V" : (markRaw ?? "");
                 OutputNamePos = ini.GetIniInt(Section, "outputNamePos", 0);
                 OutputNameSeqType = ini.GetIniInt(Section, "outputNameSeqType", 0);
                 OutputNamePad = ini.GetIniInt(Section, "outputNamePad", 1);
